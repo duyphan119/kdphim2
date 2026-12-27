@@ -32,7 +32,6 @@ export function MovieCard({ movie }: { movie: MovieItem }) {
     <Link
       className="movie-card"
       href={`/phim/${encodeURIComponent(movie.slug)}`}
-
     >
       <span className="movie-poster">
         {movie.thumbUrl ? (
@@ -40,7 +39,7 @@ export function MovieCard({ movie }: { movie: MovieItem }) {
           <img alt="" loading="lazy" src={movie.thumbUrl} />
         ) : (
           <span className="movie-poster-fallback" aria-hidden="true">
-            仙
+            K
           </span>
         )}
         {movie.type && (
@@ -162,8 +161,24 @@ export function MovieCatalog({
   filters = {},
   filterConfig,
 }: MovieCatalogProps) {
+  const sectionLabels: Record<string, string> = {
+    "danh-sach": "Danh sách phim",
+    "the-loai": "Thể loại",
+    "quoc-gia": "Quốc gia",
+    nam: "Phim theo năm",
+    "tim-kiem": "Tìm kiếm",
+  };
+  const section = pathname.split("/")[1] ?? "";
+
   return (
     <main className="catalog-page">
+      <nav aria-label="Đường dẫn" className="catalog-breadcrumb">
+        <Link href="/">Trang chủ</Link>
+        <span aria-hidden="true">/</span>
+        <span>{sectionLabels[section] ?? "Danh sách phim"}</span>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{title}</span>
+      </nav>
       <header className="catalog-heading">
         <p className="catalog-kicker">
           <span>✦</span> {kicker}
@@ -189,8 +204,8 @@ export function MovieCatalog({
         </div>
       ) : (
         <div className="catalog-empty">
-          <span aria-hidden="true">☯</span>
-          <p>Chưa tìm thấy phim phù hợp trong hành trình này.</p>
+          <span aria-hidden="true">⌕</span>
+          <p>Chưa tìm thấy phim phù hợp trong danh sách này.</p>
         </div>
       )}
 
@@ -228,11 +243,14 @@ export function MovieCatalog({
 export function MovieCatalogLoading() {
   return (
     <main className="catalog-page" aria-busy="true">
-      <div className="catalog-skeleton">
-        <span />
-        <span />
-        <span />
-        <span />
+      <div className="catalog-skeleton" aria-hidden="true">
+        {Array.from({ length: 5 }, (_, index) => (
+          <div className="catalog-skeleton-card" key={index}>
+            <span className="skeleton-poster" />
+            <span className="skeleton-title" />
+            <span className="skeleton-meta" />
+          </div>
+        ))}
       </div>
     </main>
   );

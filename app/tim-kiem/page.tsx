@@ -23,8 +23,8 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
     return (
       <main className="catalog-page">
         <section className="catalog-empty search-empty">
-          <span aria-hidden="true">☯</span>
-          <p className="catalog-kicker">TÌM KIẾM ĐẠO DUYÊN</p>
+          <span aria-hidden="true">⌕</span>
+          <p className="catalog-kicker">TÌM KIẾM PHIM</p>
           <h1>Tìm bộ phim tiếp theo</h1>
           <form action="/tim-kiem" className="catalog-search" method="get">
             <input
@@ -56,7 +56,7 @@ async function SearchResults({ searchParams }: { searchParams: SearchParams }) {
     <MovieCatalog
       kicker="KẾT QUẢ TÌM KIẾM"
       title={`“${query}”`}
-      description="Những câu chuyện được tìm thấy trong vạn giới phim."
+      description="Những bộ phim phù hợp với từ khóa của bạn."
       movies={result.items}
       pagination={result.pagination}
       pathname="/tim-kiem"

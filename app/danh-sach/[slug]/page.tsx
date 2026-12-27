@@ -79,7 +79,7 @@ async function MovieList({
     <MovieCatalog
       kicker="DANH SÁCH PHIM"
       title={title}
-      description="Những bộ phim đang chờ bạn khai mở hành trình."
+      description="Khám phá những bộ phim mới và được yêu thích."
       movies={result.items}
       pagination={result.pagination}
       pathname={`/danh-sach/${slug}`}

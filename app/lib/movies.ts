@@ -81,6 +81,26 @@ type MovieFilterOptions = {
   includeCountry?: boolean;
 };
 
+export const movieSlugList = [
+  "nhat-au-xuan", // Hứa Khải, Châu Dã - cổ trang phục thù trên iQIYI (9/2026)
+  "cho-hoang-va-xuong", // Tống Uy Long, Trương Tịnh Nghi - ngôn tình hiện đại gây sốt (7/2026)
+  "thien-huong", // Tống Uy Long, Cúc Tịnh Y - tiên hiệp (7/2026), gây tranh luận kịch bản cũ nhưng vẫn hút khách
+  "hoa-thuoc-duoc-tim", // Chủ đề kén khán giả hơn, chủ yếu nổi nhờ cảnh quay táo bạo
+];
+
+export const movieSlugHot = [
+  "truc-ngoc", // "Siêu phẩm" 2026: Trương Lăng Hách, Điền Hi Vi — phá kỷ lục song nền tảng (31.248 Tencent / 10.604 iQIYI), >3.5 tỷ view
+  "mac-ly", // Bạch Lộc, Thừa Lỗi — bom tấn hè 2026 (3.95 triệu đặt trước Tencent)
+  "tu-da-quy", // Hứa Khải, Điền Hi Vi — gây sốt từ 2025 (mở màn 24.000 điểm Tencent)
+  "trieu-tuyet-luc", // Lý Lan Địch, Ngao Thụy Bằng — cổ trang phá án ăn khách trên iQIYI/VieON
+  "con-ra-the-thong-gi-nua", // Vương Sở Nhiên, Thừa Lỗi — xuyên sách hài hước rất được lòng giới trẻ
+  "nguyet-lan-mat-an", // Nguyệt Lân Ỷ Kỷ: Cúc Tịnh Y, Tăng Thuấn Hy, Trần Đô Linh — phim Quách Kính Minh, tạo hình viral
+  "tan-lieu-trai", // Trương Miểu Di, Thường Hoa Sâm — vừa lên sóng 12/2026, đang gây tranh luận/hot search
+  "van-so-lenh", // Trương Vân Long — trọng sinh báo thù mới chiếu 12/2026 trên iQIYI
+  "tuoc-cot", // Hầu Minh Hạo, Ngải Mễ — cổ trang ngược tâm phát hành 2026
+  "bao-chau", // Đại Lộ Oa, Lại Vỹ Minh — phim nhỏ chiếu MangoTV (11/2026), giải trí nhẹ nhàng
+];
+
 const movieTypes: MovieType[] = ["single", "series", "hoathinh", "tvshows"];
 const movieStatuses: MovieStatus[] = ["trailer", "ongoing", "completed"];
 

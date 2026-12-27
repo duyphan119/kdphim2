@@ -1,52 +1,41 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import HomeHero, { type HeroMovie } from "./components/home-hero";
 import { MovieCard } from "./components/movie-catalog";
-import { fetchMoviePage, type MovieItem } from "./lib/movies";
+import TopMoviesSlider from "./components/top-movies-slider";
+import {
+  fetchMovieDetail,
+  fetchMoviePage,
+  movieSlugHot,
+  movieSlugList,
+  type MovieDetail,
+  type MovieItem,
+} from "./lib/movies";
 
-const paths = [
-  {
-    number: "01",
-    symbol: "劍",
-    title: "Độc hành vạn giới",
-    label: "PHIM LẺ",
-    description: "Một chuyến du hành, một kiếm khai thiên.",
-    href: "/danh-sach/phim-le",
-  },
-  {
-    number: "02",
-    symbol: "道",
-    title: "Kết đạo lữ đồng hành",
-    label: "PHIM BỘ",
-    description: "Cùng nhau vượt qua từng tầng cảnh giới.",
-    href: "/danh-sach/phim-bo",
-  },
-  {
-    number: "03",
-    symbol: "仙",
-    title: "Khám phá tiên môn",
-    label: "THỂ LOẠI",
-    description: "Tìm thế giới kỳ ảo hợp với tâm cảnh của bạn.",
-    href: "/the-loai/tien-hiep",
-  },
-];
+// const browseLinks = [
+//   { title: "Phim lẻ", description: "Trọn vẹn câu chuyện trong một bộ phim.", href: "/danh-sach/phim-le", number: "01" },
+//   { title: "Phim bộ", description: "Các bộ phim dài tập đáng theo dõi.", href: "/danh-sach/phim-bo", number: "02" },
+//   { title: "Thể loại", description: "Tìm phim đúng với sở thích của bạn.", href: "/the-loai/hanh-dong", number: "03" },
+// ];
 
 const countrySections = [
-  {
-    slug: "trung-quoc",
-    kicker: "PHIM TRUNG QUỐC",
-    title: "Cổ trang · Tiên hiệp",
-  },
-  {
-    slug: "han-quoc",
-    kicker: "PHIM HÀN QUỐC",
-    title: "Truyện tình · Tâm lý",
-  },
-  {
-    slug: "nhat-ban",
-    kicker: "PHIM NHẬT BẢN",
-    title: "Hoạt hình · Điện ảnh",
-  },
+  { slug: "trung-quoc", kicker: "PHIM TRUNG QUỐC", title: "Phim Trung Quốc" },
+  { slug: "han-quoc", kicker: "PHIM HÀN QUỐC", title: "Phim Hàn Quốc" },
+  { slug: "nhat-ban", kicker: "PHIM NHẬT BẢN", title: "Phim Nhật Bản" },
 ] as const;
+
+function toMovieItem(movie: MovieDetail): MovieItem {
+  return {
+    slug: movie.slug,
+    name: movie.name,
+    originName: movie.originName,
+    posterUrl: movie.posterUrl,
+    thumbUrl: movie.thumbUrl,
+    year: movie.year,
+    type: movie.type,
+    episode: movie.episodeCurrent,
+  };
+}
 
 async function CountryMovieSection({
   slug,
@@ -68,13 +57,11 @@ async function CountryMovieSection({
   }
 
   return (
-    <section className="home-movie-section">
+    <section className="home-movie-section" key={slug}>
       <div className="home-movie-section-inner">
         <header className="home-movie-heading">
           <div>
-            <p className="section-kicker">
-              <span>✦</span> {kicker}
-            </p>
+            <p className="section-kicker">{kicker}</p>
             <h2>{title}</h2>
           </div>
           <Link className="home-movie-view-all" href={`/quoc-gia/${slug}`}>
@@ -82,8 +69,8 @@ async function CountryMovieSection({
           </Link>
         </header>
         <div className="movie-grid">
-          {movies.map((movie: MovieItem, index) => (
-            <MovieCard key={movie.slug + index + Math.random()} movie={movie} />
+          {movies.map((movie) => (
+            <MovieCard key={movie.slug} movie={movie} />
           ))}
         </div>
       </div>
@@ -99,136 +86,82 @@ async function CountryMovieSections() {
   return <>{sections}</>;
 }
 
+async function FeaturedMovieSections() {
+  const slugs = [...new Set([...movieSlugList, ...movieSlugHot])];
+  const details = await Promise.all(slugs.map((slug) => fetchMovieDetail(slug)));
+  const detailsBySlug = new Map(
+    details
+      .filter((movie): movie is MovieDetail => movie !== null)
+      .map((movie) => [movie.slug, movie]),
+  );
+  const featuredMovies = movieSlugList
+    .map((slug) => detailsBySlug.get(slug))
+    .filter((movie): movie is MovieDetail => movie !== undefined);
+  const hotMovies = [...new Set(movieSlugHot)]
+    .map((slug) => detailsBySlug.get(slug))
+    .filter((movie): movie is MovieDetail => movie !== undefined);
+  const heroMovies: HeroMovie[] = featuredMovies.map((movie) => ({
+    slug: movie.slug,
+    name: movie.name,
+    originName: movie.originName,
+    thumbUrl: movie.thumbUrl,
+    posterUrl: movie.posterUrl,
+    content: movie.content,
+    year: movie.year,
+    rating: movie.rating,
+  }));
+
+  return (
+    <>
+      <HomeHero movies={heroMovies} />
+      {hotMovies.length > 0 && (
+        <section className="home-movie-section top-movies-section">
+          <div className="home-movie-section-inner">
+            <header className="home-movie-heading">
+              <div>
+                <p className="section-kicker">ĐƯỢC YÊU THÍCH</p>
+                <h2>Top 10 phim hot</h2>
+              </div>
+              {/* <Link className="home-movie-view-all" href="/danh-sach/phim-moi">
+                Khám phá thêm <span aria-hidden="true">↗</span>
+              </Link> */}
+            </header>
+            <TopMoviesSlider movies={hotMovies.map(toMovieItem)} />
+          </div>
+        </section>
+      )}
+    </>
+  );
+}
+
 export default function Home() {
   return (
     <main className="home-page">
-      <section className="hero">
-        <div className="hero-scene" aria-hidden="true">
-          <div className="hero-moon" />
-          <div className="hero-stars">
-            <i />
-            <i />
-            <i />
-            <i />
-            <i />
-            <i />
-          </div>
-          <svg
-            className="mountain-art"
-            viewBox="0 0 1200 760"
-            preserveAspectRatio="xMidYMax slice"
-          >
-            <defs>
-              <linearGradient id="mountain-back" x1="0" x2="0.8" y1="0" y2="1">
-                <stop offset="0" stopColor="#263c3a" />
-                <stop offset="1" stopColor="#101a22" />
-              </linearGradient>
-              <linearGradient id="mountain-front" x1="0" x2="1" y1="0" y2="1">
-                <stop offset="0" stopColor="#1c3430" />
-                <stop offset="1" stopColor="#0b121a" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M0 465 112 370l60 48 111-163 111 164 83-77 109 139 104-203 92 116 102-151 92 127 106-91 118 105v315H0Z"
-              fill="url(#mountain-back)"
-              opacity=".74"
-            />
-            <path
-              d="m0 554 128-116 74 61 139-153 85 121 105-83 109 121 82-84 104 68 113-153 95 125 82-53 84 54v298H0Z"
-              fill="url(#mountain-front)"
-            />
-            <path
-              d="m0 635 124-85 94 49 117-104 108 90 104-48 114 66 124-101 111 82 100-53 108 60v169H0Z"
-              fill="#0b1118"
-            />
-          </svg>
-          <div className="hero-mist hero-mist-one" />
-          <div className="hero-mist hero-mist-two" />
-        </div>
-
-        <div className="hero-content">
-          <p className="hero-kicker">
-            <span className="kicker-seal">✦</span>
-            TIÊN HIỆP · KIẾM HIỆP · HUYỀN HUYỄN
-          </p>
-          <h1>
-            Một niệm nhập tiên đồ,
-            <span> vạn giới mở ra.</span>
-          </h1>
-          <p className="hero-description">
-            Gác lại bụi trần, bước vào những câu chuyện kỳ ảo. Tìm bộ phim
-            khiến tâm cảnh của bạn rung động.
-          </p>
-          <div className="hero-actions">
-            <Link className="button button-primary" href="/danh-sach/phim-le">
-              Khai mở hành trình <span aria-hidden="true">↗</span>
-            </Link>
-            <a className="button button-secondary" href="#dao-lo">
-              Chọn đạo lộ
-            </a>
-          </div>
-          <div className="hero-verse">
-            <span className="verse-rule" />
-            <p>Đường xa vạn dặm, khởi từ một niệm.</p>
-          </div>
-        </div>
-
-        <div className="cultivation-seal" aria-hidden="true">
-          <span className="seal-orbit seal-orbit-outer" />
-          <span className="seal-orbit seal-orbit-inner" />
-          <span className="seal-glyph">仙</span>
-          <span className="seal-caption">TU TÂM · LUYỆN Ý</span>
-        </div>
-
-        <div className="hero-coordinate" aria-hidden="true">
-          <span>東方幻境</span>
-          <i />
-          <span>01 — TIÊN LỘ</span>
-        </div>
-      </section>
-
-      <section className="realm-section" id="dao-lo">
+      <Suspense fallback={<HomeHero movies={[]} />}>
+        <FeaturedMovieSections />
+      </Suspense>
+      {/* <section className="realm-section" id="kham-pha">
         <div className="realm-section-inner">
           <div className="realm-intro">
-            <p className="section-kicker">
-              <span>✦</span> VẠN CẢNH GIỚI, MỘT TÂM DUYÊN
-            </p>
-            <h2>
-              Chọn đạo lộ
-              <span> của riêng bạn.</span>
-            </h2>
+            <p className="section-kicker">KHÁM PHÁ KHO PHIM</p>
+            <h2>Chọn phim theo cách của bạn</h2>
             <p className="section-description">
-              Mỗi thế giới là một chuyến đi. Hãy chọn nơi câu chuyện của bạn
-              bắt đầu.
+              Từ phim lẻ đến phim bộ, luôn có một câu chuyện dành cho bạn.
             </p>
           </div>
-
           <div className="path-grid">
-            {paths.map((path) => {
-              const content = (
-                <>
-                  <span className="path-number">{path.number} / ĐẠO LỘ</span>
-                  <span className="path-symbol" aria-hidden="true">
-                    {path.symbol}
-                  </span>
-                  <span className="path-label">{path.label}</span>
-                  <span className="path-title">{path.title}</span>
-                  <span className="path-description">{path.description}</span>
-                  <span className="path-arrow" aria-hidden="true">
-                    ↗
-                  </span>
-                </>
-              );
-
-              return (
-                <Link className="path-card" href={path.href} key={path.number}>
-                  {content}
-                </Link>
-              );
-            })}
+            {browseLinks.map((item) => (
+              <Link className="path-card" href={item.href} key={item.number}>
+                <span className="path-number">{item.number}</span>
+                <span className="path-label">KHÁM PHÁ</span>
+                <span className="path-title">{item.title}</span>
+                <span className="path-description">{item.description}</span>
+                <span className="path-arrow" aria-hidden="true">↗</span>
+              </Link>
+            ))}
           </div>
         </div>
-      </section>
+      </section> */}
 
       <Suspense
         fallback={
@@ -241,7 +174,6 @@ export default function Home() {
       >
         <CountryMovieSections />
       </Suspense>
-
     </main>
   );
 }

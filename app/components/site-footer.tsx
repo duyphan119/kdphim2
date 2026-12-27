@@ -6,10 +6,8 @@ export default function SiteFooter() {
       <Link className="footer-brand" href="/">
         KD<span>PHIM</span>
       </Link>
-      <p>Chốn dừng chân giữa vạn giới phim.</p>
-      <span className="footer-seal" aria-hidden="true">
-        道
-      </span>
+      <p>Khám phá bộ phim dành cho bạn.</p>
+      <span className="footer-seal" aria-hidden="true">✦</span>
     </footer>
   );
 }

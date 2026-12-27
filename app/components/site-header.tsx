@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import ThemeToggle from "./theme-toggle";
 
 type Movie = {
   slug: string;
@@ -443,7 +444,7 @@ export default function SiteHeader() {
                   ×
                 </button>
               </div>
-              <p className="drawer-caption">MỞ LỐI VÀO VẠN GIỚI</p>
+              <p className="drawer-caption">KHÁM PHÁ THẾ GIỚI ĐIỆN ẢNH</p>
               <nav className="drawer-nav" aria-label="Điều hướng di động">
                 <Link className="drawer-nav-link" href="/" onClick={closeDrawer}>
                   <span>01</span> Trang chủ
@@ -500,7 +501,7 @@ export default function SiteHeader() {
                 />
               </nav>
               <div className="drawer-footnote">
-                <span>✦</span> Tìm thấy đạo lữ phim của bạn
+                <span>✦</span> Phim hay, cập nhật mỗi ngày
               </div>
             </aside>
           </div>
@@ -606,6 +607,7 @@ export default function SiteHeader() {
             </div>
           )}
         </div>
+        <ThemeToggle />
       </div>
     </header>
   );

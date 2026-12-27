@@ -74,7 +74,7 @@ async function MovieDetails({ params }: { params: MoviePageParams }) {
               <img alt={`Poster phim ${movie.name}`} src={movie.posterUrl} />
             ) : (
               <span className="movie-poster-fallback" aria-hidden="true">
-                影
+                K
               </span>
             )}
           </div>
